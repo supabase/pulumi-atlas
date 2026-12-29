@@ -22,26 +22,34 @@ generate: tfgen
 tfgen:
 	go build -ldflags "$(LDFLAGS)" -o $(BINDIR)/$(TFGEN) ./provider/cmd/$(TFGEN)
 
-PLATFORM_PULUMI ?= ../platform/pulumi
-SDK_DEST        = $(PLATFORM_PULUMI)/ripe-atlas-sdk
+# Optional local overrides (SDK_DEST, SDK_KEEP, SDK_FORMAT_CMD). Not committed.
+-include local.mk
 
-# Copies the generated Node.js SDK into the platform monorepo.
-#
-# The platform copy is not a plain mirror of sdk/nodejs, so the sync is selective:
-#   - package.json and tsconfig.json are excluded. The platform versions use pnpm
-#     catalog: dependency refs and its own tsconfig; the generated ones would replace
-#     them with pinned versions and break the workspace. Only "version" is rewritten.
-#   - the copied sources are then run through the platform's formatter (oxfmt), so
-#     the diff contains real changes only and not quote or semicolon churn.
+# Delivery settings for sync-sdk. See "Delivering the Node.js SDK" in the README.
+SDK_DEST       ?=
+SDK_KEEP       ?= package.json tsconfig.json
+SDK_FORMAT_CMD ?=
+
+# Copies the generated Node.js SDK into SDK_DEST, a directory that holds a consumer's
+# copy of the SDK. The copy is not a plain mirror of sdk/nodejs:
+#   - files listed in SDK_KEEP are owned by the consumer and are never overwritten
+#     or deleted. Only the "version" field of package.json is rewritten.
+#   - if SDK_FORMAT_CMD is set, it runs inside SDK_DEST after the copy, so the diff
+#     holds real changes and not formatting churn.
 sync-sdk: generate
+	@test -n "$(SDK_DEST)" || { echo "SDK_DEST is not set (see README)"; exit 1; }
 	rsync -a --delete \
 		--exclude=node_modules \
 		--exclude=package-lock.json \
-		--exclude=package.json \
-		--exclude=tsconfig.json \
+		$(addprefix --exclude=,$(SDK_KEEP)) \
 		sdk/nodejs/ $(SDK_DEST)/
-	sed -i '' 's/"version": "[^"]*"/"version": "$(VERSION)"/' $(SDK_DEST)/package.json
-	cd $(PLATFORM_PULUMI)/.. && pnpm exec oxfmt pulumi/ripe-atlas-sdk
+	@if [ -f $(SDK_DEST)/package.json ]; then \
+		sed -i.bak 's/"version": *"[^"]*"/"version": "$(VERSION)"/' $(SDK_DEST)/package.json && \
+		rm -f $(SDK_DEST)/package.json.bak; \
+	fi
+ifneq ($(strip $(SDK_FORMAT_CMD)),)
+	cd $(SDK_DEST) && $(SDK_FORMAT_CMD)
+endif
 
 install: build
 	mkdir -p "$(HOME)/.pulumi/plugins/resource-ripe-atlas-v0.0.1"
