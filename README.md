@@ -195,6 +195,45 @@ make build      # rebuild the resource binary with the new schema embedded
 
 `make generate` is not needed for runtime changes that do not touch the schema (for example, bug fixes inside the Terraform provider that leave resource attributes unchanged). A schema change is any addition, removal, or type change of a resource or attribute.
 
+## Delivering the Node.js SDK
+
+`make sync-sdk` regenerates the SDKs and then copies the Node.js SDK into a directory you choose. It is meant for repositories that vendor a copy of the SDK and want updates as a small, reviewable diff. The destination is not a plain mirror of `sdk/nodejs`, so the copy is shaped by three settings:
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `SDK_DEST` | none (required) | Directory that holds the consumer's copy of the SDK. |
+| `SDK_KEEP` | `package.json tsconfig.json` | Files owned by the consumer. They are never overwritten or deleted. |
+| `SDK_FORMAT_CMD` | none | Command run inside `SDK_DEST` after the copy, typically the consumer's formatter. |
+
+Example:
+
+```bash
+make sync-sdk SDK_DEST=../my-app/vendor/ripe-atlas-sdk SDK_FORMAT_CMD="pnpm exec prettier --write ."
+```
+
+To avoid retyping these, put them in a `local.mk` file next to the Makefile. It is included automatically and is gitignored:
+
+```make
+SDK_DEST       = ../my-app/vendor/ripe-atlas-sdk
+SDK_FORMAT_CMD = pnpm exec prettier --write .
+```
+
+### Choosing what to keep
+
+Generated `package.json` and `tsconfig.json` pin dependency versions and compiler options. If the consumer manages those itself (for example with a workspace catalog or a shared tsconfig), keep the defaults so they are not clobbered. Only the `version` field of `package.json` is rewritten, using the output of `git describe`.
+
+Because `package.json` is kept, a new dependency in the generated SDK does not reach the consumer automatically. After a release, compare `sdk/nodejs/package.json` with the consumer's copy and update dependencies by hand when they differ.
+
+If the consumer wants the generated files verbatim, set `SDK_KEEP=` (empty) and everything is overwritten.
+
+### Formatting
+
+The generated sources use the generator's own style. If the consumer enforces a different style, set `SDK_FORMAT_CMD` to its formatter so the diff contains real changes and not quote or semicolon churn. The command runs with `SDK_DEST` as the working directory, so use paths relative to it, such as `.`.
+
+### Versioning
+
+The `version` written to `package.json` comes from `git describe --tags --always --dirty`. Run `make sync-sdk` from a clean checkout of the release tag. Otherwise the version carries a suffix such as `v0.2.1-2-gabc1234` or `-dirty`, and the Pulumi plugin lookup will not match.
+
 ## Local development
 
 To use a locally built provider with a Pulumi program, run `make install` and then point the program at the local binary:
