@@ -542,10 +542,10 @@ github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/
 github.com/stretchr/testify v1.7.2/go.mod h1:R6va5+xMeoiuVRoj+gSkQ7d3FALtqAAGI1FQKckRals=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
-github.com/supabase/atlasctl v0.2.3 h1:gqheTJAWHjKTmU7a/elqKtjpXejubZPlvKuCW8/aTYI=
-github.com/supabase/atlasctl v0.2.3/go.mod h1:f7LUuDXyjnLu7HVq0O+Gv+KLmF5GZw4xBnlwPAMFC+U=
-github.com/supabase/terraform-provider-ripe-atlas v0.2.4 h1:7gUwPC9MelA/km1P60kM62DqI3BL4wmrf5kJY38CPlQ=
-github.com/supabase/terraform-provider-ripe-atlas v0.2.4/go.mod h1:QmZ6USBISDcOAwVyV3bGD61/t39XDc6VNHk8mCa4M9U=
+github.com/supabase/atlasctl v0.2.4 h1:OTsaV9UQhgNRdS4KqNSEkScCWEFDvIqGY5Kk19nEXhw=
+github.com/supabase/atlasctl v0.2.4/go.mod h1:f7LUuDXyjnLu7HVq0O+Gv+KLmF5GZw4xBnlwPAMFC+U=
+github.com/supabase/terraform-provider-ripe-atlas v0.2.5 h1:TFz0l4e7YH+zvKjqmqlnrCrqaastfzEg7QFHuW5hp1s=
+github.com/supabase/terraform-provider-ripe-atlas v0.2.5/go.mod h1:csh3bfcxZR5UzzP4fxfqSc/AEphqe5F9rS6zYIdWdAo=
 github.com/teekennedy/goldmark-markdown v0.3.0 h1:ik9/biVGCwGWFg8dQ3KVm2pQ/wiiG0whYiUcz9xH0W8=
 github.com/teekennedy/goldmark-markdown v0.3.0/go.mod h1:kMhDz8La77A9UHvJGsxejd0QUflN9sS+QXCqnhmxmNo=
 github.com/texttheater/golang-levenshtein v1.0.1 h1:+cRNoVrfiwufQPhoMzB6N0Yf/Mqajr6t1lOv8GyGE2U=
